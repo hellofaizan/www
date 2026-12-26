@@ -1,0 +1,67 @@
+---
+title: "Designing a 69-key keyboard PCB in KiCad with a Raspberry Pi Pico"
+description: "How I planned the switch matrix for my own mechanical keyboard: 69 keys, 69 diodes and 21 pins on a Raspberry Pi Pico, laid out in KiCad."
+date: 2026-12-26
+Author: Mohammad Faizan
+AuthorUrl: "https://www.mohammadfaizan.com/about"
+published: true
+featured: true
+---
+
+Most of what I build is software. This one is a mechanical keyboard, and I'm designing its circuit board myself in KiCad. It has 69 keys, and a Raspberry Pi Pico reads them all.
+
+This post covers the first part: the layout, the matrix and the pins.
+
+## Start with the layout, not the circuit
+
+My layout is a small [JSON file](https://github.com/hellofaizan/keeeeeeeeb/blob/main/layout/keyboard-layout.json) that lists every key and its width. It has a number row, the letters, Home, End, Page Up and Page Down on the right, and arrow keys at the bottom.
+
+The widths decide which parts go on the board. Most keys are 1u, the size of a letter key. Tab is 1.5u, Caps Lock is 1.75u, Enter and the left Shift are 2.25u, and the space bar is 6.25u, long enough to need a stabilizer.
+
+I used a KiCad plugin called kbplacer to place the 69 switches and their diodes, so I didn't have to drag each one.
+
+## Why 69 keys don't need 69 pins
+
+A Pico doesn't have 69 pins to spare, and it doesn't need them. In a keyboard matrix, each key sits where one row crosses one column. The controller turns on one line at a time and reads the others, so it can tell which crossing is pressed.
+
+My matrix has 5 rows and 16 columns:
+
+| Row | Keys |
+|-----|------|
+| 1 | 16 |
+| 2 | 16 |
+| 3 | 13 |
+| 4 | 13 |
+| 5 | 11 |
+
+That's room for 80 keys, with 69 used. And 5 + 16 is only 21 pins.
+
+## One diode for each key
+
+Without diodes, a matrix can report a key that nobody pressed. Hold three keys that form the corners of a rectangle, and current finds its way around to the fourth corner. That's called ghosting.
+
+So every switch has its own 1N4148 diode, which lets current flow only from the column to the row. It means 69 more parts to place, but any mix of keys then reads correctly.
+
+## Choosing the pins
+
+I kept the pins in order, which makes the wiring and the firmware easier to follow:
+
+| Lines | Pico pins |
+|-------|-----------|
+| Rows 1 to 5 | GP0 to GP4 |
+| Columns 1 to 16 | GP5 to GP20 |
+
+That leaves GP21, GP22, GP26, GP27 and GP28 free, so there's room to add a knob or lights later.
+
+## The board
+
+The board has two layers, with switches in the standard MX footprint, so common switches will fit. The rows and columns have to cross each other many times, and two layers make that possible: a line can move to the other side of the board and carry on.
+
+## What I'd do in the same order again
+
+1. Fix the layout first, because every key width changes the board.
+2. Draw one key with its diode, get it right, then repeat it.
+3. Count the pins before choosing the controller.
+4. Name every row and column, so a mistake shows up in the schematic and not on a finished board.
+
+The KiCad files are on [GitHub](https://github.com/hellofaizan/keeeeeeeeb).

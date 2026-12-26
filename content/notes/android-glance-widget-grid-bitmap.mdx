@@ -1,0 +1,107 @@
+---
+title: "Fixing a garbled day grid in an Android Glance widget"
+description: "My habit tracker's home screen widget showed 182 days as stretched, broken bars on a real phone. Drawing the grid as one bitmap fixed it. Here's the Kotlin code."
+date: 2026-12-26
+Author: Mohammad Faizan
+AuthorUrl: "https://www.mohammadfaizan.com/about"
+published: true
+featured: true
+---
+
+[HabitQuest](https://github.com/hellofaizan/HabitQuest) is an Android habit tracker I'm building with Kotlin, Jetpack Compose and Room. Each habit has a graph like the one on a GitHub profile: 26 columns of 7 days, so 182 small squares that fill in as you keep the habit.
+
+I wanted the same graph on the home screen, so I built a widget with Jetpack Glance. In the app the grid looked right. On a real phone the widget didn't: the squares turned into a few stretched bars, and the 182 days collapsed into a small, broken grid.
+
+## Why a grid of boxes breaks in a widget
+
+Glance code looks like Compose, but it doesn't draw like Compose. Glance turns your composables into `RemoteViews`, and the launcher, which is a different app, shows them. So every box in the layout becomes a real view in someone else's process.
+
+My first version used two nested boxes for each day, one for the gap and one for the color. For 182 days that's 364 views in one widget.
+
+## The fix that didn't work
+
+First I tried to make the layout lighter:
+
+- one box per day instead of two
+- weights instead of fixed sizes, so a row shares its width evenly
+- 5 weeks of history instead of 26, which is 35 squares
+
+It still looked wrong on the phone. If 35 squares can't be trusted, the problem isn't how many days you show. It's using one view per day at all.
+
+## Draw the grid once, show one image
+
+The version that worked draws the whole grid on a `Canvas` and gives the widget a single image. However many days there are, the launcher gets one view.
+
+```kotlin
+fun renderDayGridBitmap(
+    days: List<WidgetDayState>,
+    targetCount: Int,
+    habitColor: Color,
+    rows: Int,
+    columns: Int,
+    cellSizePx: Int,
+    gapPx: Int
+): Bitmap {
+    val width = columns * cellSizePx + (columns - 1) * gapPx
+    val height = rows * cellSizePx + (rows - 1) * gapPx
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val radius = cellSizePx * 0.3f
+
+    for (col in 0 until columns) {
+        for (row in 0 until rows) {
+            val day = days.getOrNull(row + col * rows) ?: continue
+            paint.color = dayCellColor(day, targetCount, habitColor).toArgb()
+            val left = (col * (cellSizePx + gapPx)).toFloat()
+            val top = (row * (cellSizePx + gapPx)).toFloat()
+            canvas.drawRoundRect(
+                RectF(left, top, left + cellSizePx, top + cellSizePx),
+                radius, radius, paint
+            )
+        }
+    }
+    return bitmap
+}
+```
+
+This is slightly shortened. The full file is [WidgetGraphRenderer.kt](https://github.com/hellofaizan/HabitQuest/blob/master/app/src/main/java/com/mohammadfaizan/habitquest/widget/WidgetGraphRenderer.kt).
+
+## Make it fit the size people choose
+
+People resize widgets, so a bitmap with a fixed size would look blurry or leave empty space. Two lines help:
+
+```kotlin
+override val sizeMode: SizeMode = SizeMode.Exact
+
+// inside provideContent
+val availableWidthDp = LocalSize.current.width.value
+```
+
+With `SizeMode.Exact`, `LocalSize` is the real size of that widget. I work out the square size from the width, multiply by the screen density, and draw the bitmap at that size. When the width changes, a `LaunchedEffect` keyed on it draws the grid again.
+
+## A second bug: "No habit selected"
+
+You pick a habit when you add the widget. New widgets sometimes stayed on "No habit selected" even after you picked one.
+
+I was reading the saved habit once, before the content started. The first render could happen before the choice had reached it. Reading it inside the content fixed that, because the widget now updates when the value changes:
+
+```kotlin
+override val stateDefinition = PreferencesGlanceStateDefinition
+
+override suspend fun provideGlance(context: Context, id: GlanceId) {
+    provideContent {
+        val prefs = currentState<Preferences>()
+        val habitId = prefs[WidgetPrefs.HABIT_ID]
+        // load the habit in a LaunchedEffect keyed on habitId
+    }
+}
+```
+
+## What I'd tell someone starting a widget
+
+- Test on a real phone early. The app preview can't show you what a launcher does.
+- Use Glance views for text and buttons, and a bitmap for anything with lots of small parts.
+- Give the image a `contentDescription`, because a screen reader can't read squares in a picture.
+
+The widget code is in the [HabitQuest repository](https://github.com/hellofaizan/HabitQuest/tree/master/app/src/main/java/com/mohammadfaizan/habitquest/widget) if you want to see how it fits together.

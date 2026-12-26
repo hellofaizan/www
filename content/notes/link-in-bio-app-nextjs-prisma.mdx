@@ -1,0 +1,110 @@
+---
+title: "How my link-in-bio app saves drag-and-drop order and counts clicks"
+description: "The database design behind Unilink, a link-in-bio app I built with Next.js, Prisma and PostgreSQL: ordering links, counting clicks and drawing a 30-day graph."
+date: 2026-12-26
+Author: Mohammad Faizan
+AuthorUrl: "https://www.mohammadfaizan.com/about"
+published: true
+featured: true
+---
+
+[Unilink](https://unilink.mohammadfaizan.com) is a link-in-bio app I built with Next.js, Prisma and PostgreSQL. You get a public page with your links, and a dashboard that shows who visits and what they click.
+
+It sounds like a simple list of links, but three parts needed some thought: the order of the links, the click counts and the visitor graph.
+
+## Saving the order after a drag
+
+Each link has a `position` number, and the public page sorts by it. When you drag a link in the dashboard, the browser sends the ids in their new order, and a server action writes the positions:
+
+```ts
+await db.$transaction(
+  order.map((id, index) =>
+    db.link.updateMany({
+      where: { id, userId: user.id, collectionId: null },
+      data: { position: index },
+    }),
+  ),
+);
+```
+
+Two details matter here.
+
+**It's one transaction.** If one update fails, none of them is saved, so you can't end up with two links in the same place.
+
+**Every update checks the owner.** The list of ids comes from the browser, so it can't be trusted. With `userId: user.id` in the `where`, an id that belongs to someone else matches nothing and changes nothing. That's also why it's `updateMany` and not `update`: no match is fine, not an error.
+
+The list on the screen moves straight away and the save happens after, so dragging doesn't wait for the server.
+
+## An index that matches the question
+
+The page and the dashboard always ask the same thing: this person's links, in order. So the index has the same shape:
+
+```prisma
+model Link {
+  id        String  @id @default(cuid())
+  userId    String
+  title     String
+  url       String?
+  isActive  Boolean @default(true)
+  position  Int?
+
+  linkClicks LinkClicks[]
+
+  @@index([userId, position])
+}
+```
+
+PostgreSQL can find one person's links and read them already sorted. The real model has a few more fields, for icons and collections.
+
+## One row for each click
+
+I could have put a `clicks` number on each link and added one every time. Instead, each click is its own row with a time:
+
+```prisma
+model LinkClicks {
+  id        String   @id @default(cuid())
+  timestamp DateTime @default(now())
+  userId    String
+  linkId    String
+}
+```
+
+A single number only tells you the total. Rows let me ask new questions later, like clicks this week, without changing the database. The dashboard gets its totals by asking Prisma to count the rows:
+
+```ts
+include: {
+  _count: { select: { linkClicks: true } },
+}
+```
+
+The cost is a table that grows with every click. If it ever gets too big, daily totals in their own table would be the next step.
+
+## A 30-day graph with no holes
+
+The visitor graph has a small trap. If nobody visits on Tuesday, the database has no rows for Tuesday, and a graph drawn from those rows skips the day.
+
+So I fill in all 30 days with zero first, and then add the visits:
+
+```ts
+const viewsByDay = new Map<string, number>();
+
+while (currentDate <= today) {
+  viewsByDay.set(toDayKey(currentDate), 0);
+  currentDate.setDate(currentDate.getDate() + 1);
+}
+
+pageVisits.forEach((visit) => {
+  const key = toDayKey(new Date(visit.timestamp));
+  viewsByDay.set(key, (viewsByDay.get(key) || 0) + 1);
+});
+```
+
+Now a quiet day shows as a zero, which is what it was.
+
+## Letting the page load first
+
+Visits are recorded when someone opens a public page, and that includes looking up the country, which means calling another service. The page doesn't wait for it. The visit counter starts, any error is logged, and the page is sent as usual. A slow lookup shouldn't make someone's links slow.
+
+## The code
+
+The code is on [GitHub](https://github.com/hellofaizan/unilink), and you can try the app at [unilink.mohammadfaizan.com](https://unilink.mohammadfaizan.com).
