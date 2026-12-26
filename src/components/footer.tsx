@@ -11,20 +11,12 @@ const navLinks = [
     name: "Blog",
   },
   {
-    link: "/stats",
-    name: "Stats",
-  },
-  {
     link: "/projects",
     name: "Projects",
   },
   {
     link: "/resume",
     name: "Resume",
-  },
-  {
-    link: "/links",
-    name: "Links",
   },
 ];
 
@@ -51,34 +43,11 @@ const socialLinks = [
   },
 ];
 
-const resourceLinks = [
-  {
-    link: "/",
-    name: "Snippet",
-  },
-  {
-    link: "/",
-    name: "Tweet",
-  },
-  {
-    link: "/",
-    name: "Resouces",
-  },
-  {
-    link: "/",
-    name: "Live Demo",
-  },
-  {
-    link: "/",
-    name: "Inspiration",
-  },
-];
-
 export default function Footer() {
   return (
     <footer>
       <div className="container mx-auto px-2">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-2">
           {/* Navigation Links */}
           <div className="space-y-3">
             <ul className="space-y-2">
@@ -107,23 +76,6 @@ export default function Footer() {
                     className="text-neutral-500 dark:hover:text-neutral-200 hover:text-neutral-600 transition-colors"
                     data-sln-event={`footer: ${link.name} visited`}
                   >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div className="space-y-3">
-            <ul className="space-y-2">
-              {resourceLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.link}
-                    className="text-neutral-500 dark:hover:text-neutral-200 hover:text-neutral-600 transition-colors"
-                    data-sln-event={`footer: ${link.name} visited`}
-                   >
                     {link.name}
                   </Link>
                 </li>

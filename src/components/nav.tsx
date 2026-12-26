@@ -21,10 +21,8 @@ const navItems = {
 
 const moreLinks = [
   { href: "/resume", label: "Resume" },
-  { href: "/links", label: "Links" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
-  { href: "/stats", label: "Stats" },
 ];
 
 const linkClass =

@@ -9,10 +9,18 @@ export default function Hire() {
       <div className="flex flex-col gap-4">
         <div>
           <p className="text-lg font-semibold tracking-tight md:text-xl">
-            Want to hire me as a freelancer?
+            Looking for a remote intern?
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Drop your message and let&apos;s discuss your project.
+            I&apos;m looking for a remote internship in full-stack web or Android
+            development. Email me at{" "}
+            <a
+              href="mailto:faizancurious@gmail.com"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              faizancurious@gmail.com
+            </a>
+            .
           </p>
         </div>
         <Button asChild className="w-fit rounded-lg bg-[#25D366] text-white hover:bg-[#20bd5a]">
