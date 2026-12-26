@@ -34,13 +34,13 @@ export const metadata: Metadata = {
 
 export default function Home() {
   const basicInfo =
-    "Full-stack developer building production SaaS, AI systems, and cross-platform apps. I work across Next.js, TypeScript, PostgreSQL, Android, and applied AI—from link-in-bio platforms to multi-tenant decision engines and desktop tooling.";
+    "I build web apps with Next.js, TypeScript and PostgreSQL, and Android apps with Kotlin and Jetpack Compose. At KashmirVistas I work on an ecommerce platform, including Stripe payments, orders and inventory. On my own I built Unilink, a live link-in-bio app, and HabitQuest, an Android habit tracker.";
 
   const aboutMe1 =
-    "Most of my work sits at the intersection of full-stack web development, AI/ML, and systems that ship to real users. I care about auth flows, scalable data models, retrieval pipelines, and polished product experiences.";
+    "I'm a B.Tech student at NIT Srinagar, and I build software alongside my degree. I like working on the whole product: login, database, payments, analytics and the screens people use.";
 
   const aboutMe2 =
-    "Outside shipped products, I explore embedded systems, computer vision, and hardware—always learning how software can model and improve real-world systems.";
+    "I've also worked on two team projects. SnapSense is a desktop app that answers questions about your screenshots, and Curtain AI helps AI support agents make decisions. Away from the screen, I'm designing my own keyboard in KiCad.";
 
   const featNotes = sortPostsByDate(notes.filter((post) => post.featured));
 
