@@ -1,43 +1,33 @@
-import { Metadata } from "next";
+import { JsonLd } from "~/components/json-ld";
+import { PostGrid } from "~/components/post-card";
+import { getPublishedPosts } from "~/lib/posts";
+import { pageMetadata } from "~/lib/site";
+import { blogPageData } from "~/lib/structured-data";
 
-import NotesListClient from "./components/NotesListClient";
-
-export const metadata: Metadata = {
-  title: "Notes | Mohammad Faizan",
-  description: "Read Faizan's notes on web development, technology, and more.",
-  openGraph: {
-    title: "Notes | Mohammad Faizan",
-    description: "Read Mohammad Faizan's notes on web development, technology, and more.",
-    url: "https://mohammadfaizan.com/notes",
-    siteName: "Mohammad Faizan Portfolio",
-    type: "article",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Notes | Mohammad Faizan",
-    description: "Read Mohammad Faizan's notes on web development, technology, and more.",
-  },
-  alternates: {
-    canonical: "https://mohammadfaizan.com/notes",
-  },
-};
+export const metadata = pageMetadata({
+  title: "Blog | Mohammad Faizan, Full-Stack and Android Developer",
+  description:
+    "Mohammad Faizan writes about the apps he builds with Next.js, TypeScript, PostgreSQL, Kotlin and Jetpack Compose.",
+  path: "/notes",
+});
 
 export default function NotesPage() {
+  const posts = getPublishedPosts();
+
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            "name": "Notes | Faizan",
-            "description": "Read Faizan's notes on web development, technology, and more.",
-            "url": "https://mohammadfaizan.com/notes"
-          })
-        }}
-      />
-      <NotesListClient />
-    </>
+    <main className="flex flex-col gap-6">
+      <JsonLd data={blogPageData} />
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Blog</h1>
+        <p className="mt-1 text-muted-foreground">
+          Notes on the web and Android apps I build.
+        </p>
+      </div>
+      {posts.length > 0 ? (
+        <PostGrid posts={posts} headingLevel="h2" />
+      ) : (
+        <p className="text-muted-foreground">No posts yet.</p>
+      )}
+    </main>
   );
 }
