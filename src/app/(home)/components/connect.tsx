@@ -11,7 +11,7 @@ export default function Connect() {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
         </span>
-        Open for collaboration
+        Open to remote internships
       </div>
 
       <div className="flex flex-wrap gap-2">

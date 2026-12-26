@@ -21,7 +21,7 @@ export default function Profile() {
           Mohammad Faizan
         </h1>
         <p className="text-sm text-muted-foreground md:text-base">
-          NIT Srinagar &apos;29 · Full-stack & AI builder
+          Full-stack and Android developer · Open to remote internships
         </p>
       </div>
     </div>
