@@ -10,7 +10,8 @@ export default function Profile() {
             src="/hellofaizan.png"
             width={80}
             height={80}
-            alt="Mohammad Faizan"
+            alt="Mohammad Faizan, full-stack and Android developer"
+            priority
             className="h-14 w-14 rounded-full bg-background md:h-20 md:w-20"
           />
         </div>

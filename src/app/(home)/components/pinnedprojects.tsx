@@ -1,21 +1,17 @@
-import React from "react";
 import ProjectCard from "~/components/projectcard";
 import { projectsData } from "~/data/portfolio";
 
+/** The home page shows the start of each project; /projects has the rest. */
+const HOME_HIGHLIGHTS = 2;
+
 export default function Pinnedprojects() {
   return (
-    <div className="flex flex-col gap-6">
-      {projectsData.map((project, index) => (
+    <div className="flex flex-col gap-4">
+      {projectsData.map((project) => (
         <ProjectCard
-          key={index}
-          title={project.title}
-          description={project.description}
-          stack={project.stack}
-          logo={project.logo}
-          link={project.link}
-          github={project.github}
-          status={project.status}
-          highlights={project.highlights}
+          key={project.title}
+          {...project}
+          highlights={project.highlights.slice(0, HOME_HIGHLIGHTS)}
         />
       ))}
     </div>
