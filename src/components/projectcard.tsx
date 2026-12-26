@@ -14,9 +14,11 @@ interface ProjectCardProps {
   github?: string;
   status?: string;
   highlights?: string[];
+  headingLevel?: "h2" | "h3";
 }
 
 export default function ProjectCard(props: ProjectCardProps) {
+  const Heading = props.headingLevel ?? "h3";
   const hasActions = Boolean(props.link || props.github);
 
   return (
@@ -36,9 +38,9 @@ export default function ProjectCard(props: ProjectCardProps) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-semibold tracking-tight md:text-xl">
+            <Heading className="text-lg font-semibold tracking-tight md:text-xl">
               {props.title}
-            </h3>
+            </Heading>
             {props.status ? (
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                 {props.status}

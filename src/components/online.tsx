@@ -1,50 +1,51 @@
 "use client";
 
-import React, { Suspense } from "react";
 import { useEffect, useState } from "react";
-import axios from "axios";
 
-const Online = () => {
-  const [data, setData] = useState<any>();
+const LANYARD_URL = "https://api.lanyard.rest/v1/users/890232380265222215";
+
+interface Presence {
+  discord_status: string;
+  active_on_discord_desktop: boolean;
+  active_on_discord_mobile: boolean;
+  listening_to_spotify: boolean;
+  spotify: { song: string; artist: string } | null;
+}
+
+/** A green dot on the photo while Faizan is on Discord. */
+export default function Online() {
+  const [presence, setPresence] = useState<Presence | null>(null);
+
   useEffect(() => {
-    axios
-      .get("https://api.lanyard.rest/v1/users/890232380265222215")
-      .then((res) => {
-        setData(res.data);
-      })
-      .catch((err) => {
-        console.log(err);
+    const controller = new AbortController();
+
+    fetch(LANYARD_URL, { signal: controller.signal })
+      .then((response) => response.json())
+      .then((body: { data?: Presence }) => setPresence(body.data ?? null))
+      .catch(() => {
+        // The dot is a small extra, so the page stays quiet without it.
       });
-  }, [data]);
 
-  const online =
-    data?.data?.active_on_discord_desktop === true ||
-    data?.data?.active_on_discord_mobile === true;
+    return () => controller.abort();
+  }, []);
 
-  const listeningToSpotify = data?.data?.listening_to_spotify === true;
-  const spotify = listeningToSpotify && data?.data?.spotify.song;
+  const isOnline =
+    presence?.active_on_discord_desktop || presence?.active_on_discord_mobile;
+  if (!presence || !isOnline) return null;
 
-  const artist =
-    listeningToSpotify &&
-    data?.data?.spotify.artist.split(";")[0].trim().replace(/"/g, "");
+  const song = presence.listening_to_spotify ? presence.spotify : null;
+  const title = song
+    ? `${presence.discord_status} | Listening to ${song.song} by ${song.artist.split(";")[0]?.trim()}`
+    : presence.discord_status;
+
+  const dotClass =
+    "absolute bottom-1 right-1 h-2 w-2 rounded-full bg-green-500 md:bottom-1.5 md:right-1.5 md:h-3 md:w-3";
 
   return (
-    <Suspense fallback={<div></div>}>
-      {online && (
-        <span
-          className="w-3 h-3"
-          title={
-            listeningToSpotify
-              ? `${data?.data?.discord_status} | Listening to ${spotify} by ${artist}`
-              : data?.data?.discord_status
-          }
-        >
-          <span className="absolute bottom-1 right-1 md:right-[6px] md:bottom-[6px] bg-green-500 rounded-full h-2 md:h-3 w-2 md:w-3 dark:border-[#1d181f] animate-ping" />
-          <span className="absolute bottom-1 right-1 md:right-[6px] md:bottom-[6px] bg-green-500 rounded-full h-2 md:h-3 w-2 md:w-3 dark:border-[#1d181f]" />
-        </span>
-      )}
-    </Suspense>
+    <span title={title}>
+      <span className={`${dotClass} animate-ping`} />
+      <span className={dotClass} />
+      <span className="sr-only">Online now</span>
+    </span>
   );
-};
-
-export default Online;
+}

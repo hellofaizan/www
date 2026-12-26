@@ -31,6 +31,7 @@ export default function EmailForm() {
 
     if (timeDifference < maxTimeDifference) {
       setLoading(false);
+      setDisabled(false);
       toast("I have already received your email");
       return;
     }
@@ -53,23 +54,28 @@ export default function EmailForm() {
 
       localStorage.setItem('lastEmailTime', currentTime.toString());
       setLoading(false);
+      setDisabled(false);
+      reset();
       toast("Received your email, will message you back soon");
     } catch (error) {
       setLoading(false);
+      setDisabled(false);
       toast("Failed to send this email, try again");
     }
   };
 
   return (
-    <div className="mt-3 mb-2 w-full max-w-md rounded-md bg-white dark:bg-muted border border-muted-foreground/20 p-1">
+    <div className="mt-3 mb-2 w-full max-w-md rounded-md focus-within:ring-2 focus-within:ring-ring bg-white dark:bg-muted border border-muted-foreground/20 p-1">
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="relative flex w-full items-center"
       >
         <input
           type="email"
-          placeholder="faizancurious@gmail.com"
-          className="w-full rounded-md bg-transparent px-4 py-1 focus:outline-none"
+          placeholder="you@company.com"
+          aria-label="Your email address"
+          autoComplete="email"
+          className="w-full rounded-md bg-transparent py-2 pl-4 pr-24 focus:outline-none"
           {...register("email")}
           required
           data-sln-event="user: Email form submitted"
@@ -79,8 +85,14 @@ export default function EmailForm() {
           type="submit"
           className="absolute right-1 h-8 rounded-md bg-gradient-to-b from-blue-600 to-blue-700 px-5 text-center text-xs uppercase text-white hover:bg-blue-700"
         >
-          {loading && <Loader className="animate-spin" size={14} />}
-          {!loading ? "Send" : ""}
+          {loading ? (
+            <>
+              <Loader className="animate-spin" size={14} aria-hidden />
+              <span className="sr-only">Sending</span>
+            </>
+          ) : (
+            "Send"
+          )}
         </Button>
       </form>
     </div>

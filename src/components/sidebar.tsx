@@ -1,125 +1,62 @@
-import {
-  IconBrandFacebook,
-  IconBrandGithub,
-  IconBrandInstagram,
-  IconBrandLinkedin,
-  IconBrandX,
-} from "@tabler/icons-react";
-import { Calendar, Globe2, Home, Inbox, Search, Settings } from "lucide-react";
-import Link from "next/link";
+"use client";
 
+import {
+  FileText,
+  FolderKanban,
+  Home,
+  Mail,
+  Newspaper,
+  UserRound,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { SocialLinks } from "~/components/social-links";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "~/components/ui/sidebar";
-import { Separator } from "./ui/separator";
 
-// Menu items.
 const items = [
-  {
-    title: "Home",
-    url: "/",
-    icon: Home,
-  },
-  {
-    title: "Projects",
-    url: "/projects",
-    icon: Inbox,
-  },
-  {
-    title: "Notes",
-    url: "/notes",
-    icon: Calendar,
-  },
-  {
-    title: "Search",
-    url: "#",
-    icon: Search,
-  },
-  {
-    title: "Settings",
-    url: "#",
-    icon: Settings,
-  },
-];
-
-const socials = [
-  {
-    name: "LinkedIn",
-    link: "https://www.linkedin.com/in/hellofaizaan/",
-    icon: "linkedin",
-  },
-  {
-    name: "GitHub",
-    link: "https://github.com/hellofaizan",
-    icon: "github",
-  },
-  {
-    name: "Peerlist",
-    link: "https://peerlist.io/hellofaizan",
-    icon: "peerlist",
-  },
-  {
-    name: "X/Twitter",
-    link: "https://x.com/curiousfaizaan",
-    icon: "x",
-  },
-  {
-    name: "Instagram",
-    link: "https://www.instagram.com/hellofaizaan",
-    icon: "instagram",
-  },
+  { title: "Home", url: "/", icon: Home },
+  { title: "Projects", url: "/projects", icon: FolderKanban },
+  { title: "Blog", url: "/notes", icon: Newspaper },
+  { title: "About", url: "/about", icon: UserRound },
+  { title: "Resume", url: "/resume", icon: FileText },
+  { title: "Contact", url: "/contact", icon: Mail },
 ];
 
 export function AppSidebar() {
-  const socialIcons = (icon: string) => {
-    switch (icon) {
-      case "linkedin":
-        return <IconBrandLinkedin className="hover:scale-105" />;
-      case "github":
-        return <IconBrandGithub className="hover:scale-105" />;
-      case "x":
-        return <IconBrandX className="hover:scale-105" />;
-      case "instagram":
-        return <IconBrandInstagram className="hover:scale-105" />;
-      case "facebook":
-        return <IconBrandFacebook className="hover:scale-105" />;
-      case "peerlist":
-        return (
-          <img
-            className="ml-1 h-[20px] w-[20px] hover:scale-105 grayscale hover:grayscale-0"
-            src="/companylogo/peerlistlogo.svg"
-            alt=""
-          />
-        );
-      default:
-        return <Globe2 />;
-    }
-  };
+  const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
 
   return (
     <div className="md:hidden">
-      <Sidebar className="bg-gray-800 text-gray-300">
+      <Sidebar>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupContent className="mt-2">
               <SidebarMenu>
-                {items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild>
+                {items.map(({ title, url, icon: Icon }) => (
+                  <SidebarMenuItem key={title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname === url}
+                      className="h-11 text-base"
+                    >
                       <Link
-                        href={item.url}
-                        className="flex items-center gap-2 hover:bg-muted"
+                        href={url}
+                        onClick={() => setOpenMobile(false)}
+                        aria-current={pathname === url ? "page" : undefined}
                       >
-                        <item.icon className="h-5 w-5" />
-                        <span>{item.title}</span>
+                        <Icon className="h-5 w-5" aria-hidden />
+                        <span>{title}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -128,21 +65,8 @@ export function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter>
-          <div className="flex col-span-3 flex-col gap-1">
-            {socials.map((social) => (
-              <Link
-                className="flex items-baseline gap-2 text-muted-foreground hover:dark:text-[rgb(192,192,192)] hover:text-muted-foreground text-[#2f2f2f] dark:text-muted-foreground"
-                href={social.link}
-                target="_blank"
-                key={social.name}
-              >
-                <span className="font-medium">{social.name}</span>
-                <Separator className="flex-1" />
-                {socialIcons(social.icon)}
-              </Link>
-            ))}
-          </div>
+        <SidebarFooter className="p-4">
+          <SocialLinks />
         </SidebarFooter>
       </Sidebar>
     </div>

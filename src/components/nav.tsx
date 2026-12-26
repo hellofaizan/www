@@ -16,7 +16,7 @@ import {
 
 const navItems = {
   "/projects": { name: "Projects" },
-  "/notes": { name: "Notes" },
+  "/notes": { name: "Blog" },
 };
 
 const moreLinks = [
@@ -30,8 +30,6 @@ const linkClass =
 
 export function Navbar() {
   const pathname = usePathname();
-  const isResume = pathname === "/resume";
-
   const isActive = (path: string) => {
     if (path === "/notes") {
       return pathname === path || pathname.startsWith("/notes/");
@@ -41,12 +39,8 @@ export function Navbar() {
 
   return (
     <nav
-      className={cn(
-        "sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl",
-        isResume
-          ? "mb-0 shrink-0 md:border-b"
-          : "mb-12 md:top-3 md:mb-14 md:border-none"
-      )}
+      aria-label="Main"
+      className="sticky top-0 z-50 mb-8 border-b border-border/60 bg-background/80 backdrop-blur-xl md:top-3 md:mb-14 md:border-none"
     >
       <div className="flex w-full items-center justify-between px-5 py-3 md:rounded-xl md:border md:border-border/80 md:bg-card/40 md:px-4 md:py-2 md:shadow-sm md:backdrop-blur-xl">
         <div className="flex flex-1 items-center gap-3 md:pl-1">
@@ -75,6 +69,7 @@ export function Navbar() {
               <Link
                 key={path}
                 href={path}
+                aria-current={isActive(path) ? "page" : undefined}
                 className={cn(linkClass, isActive(path) && "bg-muted text-foreground")}
               >
                 {name}

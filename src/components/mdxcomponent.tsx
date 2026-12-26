@@ -8,8 +8,8 @@ import { Youtube } from "./mdxcomponents/youtube";
 import { cn } from "~/lib/utils";
 import CodeBlockWithCopy from "./mdxcomponents/coptCode";
 import SectionSeparator from "./separator";
-import { useEffect, useState } from "react";
-import { TableOfContents } from "./mdxcomponents/toc"; // Import the TableOfContents component
+import { useEffect, useRef, useState } from "react";
+import { TableOfContents } from "./mdxcomponents/toc";
 import Carousel from "./mdxcomponents/carousel";
 
 const useMDXComponent = (code: string) => {
@@ -20,9 +20,9 @@ const useMDXComponent = (code: string) => {
 const Heading = ({ as: Component = "h1", children, ...props }: any) => {
   const styles = {
     h1: "scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl mb-8",
-    h2: "scroll-m-20 text-3xl font-semibold tracking-tight first:mt-0 mt-12 mb-4",
-    h3: "scroll-m-20 text-2xl font-semibold tracking-tight mt-8 mb-4",
-    h4: "scroll-m-20 text-xl font-semibold tracking-tight mt-6 mb-3",
+    h2: "scroll-m-20 text-2xl font-semibold tracking-tight first:mt-0 mt-10 mb-3",
+    h3: "scroll-m-20 text-xl font-semibold tracking-tight mt-8 mb-3",
+    h4: "scroll-m-20 text-lg font-semibold tracking-tight mt-6 mb-3",
     h5: "scroll-m-20 text-lg font-semibold tracking-tight mt-6 mb-2",
     h6: "scroll-m-20 text-base font-semibold tracking-tight mt-6 mb-2",
   };
@@ -49,7 +49,8 @@ const components = {
   Youtube,
   SectionSeparator,
   Carousel,
-  h1: (props: any) => <Heading as="h1" {...props} />,
+  // The page title is the only h1, so a "#" heading inside a post becomes an h2.
+  h1: (props: any) => <Heading as="h2" {...props} />,
   h2: (props: any) => <Heading as="h2" {...props} />,
   h3: (props: any) => <Heading as="h3" {...props} />,
   h4: (props: any) => <Heading as="h4" {...props} />,
@@ -104,7 +105,7 @@ const components = {
   p: ({ className, ...props }: any) => (
     <p
       className={cn(
-        "leading-5 my-2 [&:not(:first-child)]:mt-2 prose-p:text-base prose-p:text-slate-700 dark:prose-p:text-slate-300",
+        "my-4 text-base leading-7 prose-p:text-base prose-p:text-slate-700 dark:prose-p:text-slate-300",
         className
       )}
       {...props}
@@ -130,7 +131,7 @@ const components = {
   ),
   li: ({ className, ...props }: any) => (
     <li
-      className={cn("mt-2 text-slate-700 dark:text-slate-300", className)}
+      className={cn("mt-1.5 leading-7 text-slate-700 dark:text-slate-300", className)}
       {...props}
     />
   ),
@@ -209,7 +210,7 @@ const components = {
   code: ({ className, ...props }: any) => (
     <code
       className={cn(
-        "relative rounded px-[0.3rem] py-[0.2rem] font-mono text-sm dark:bg-[#24292d]",
+        "relative rounded px-[0.3rem] py-[0.2rem] font-mono text-sm bg-muted dark:bg-[#24292d]",
         className
       )}
       {...props}
@@ -234,36 +235,31 @@ const components = {
 
 interface MDXComponentProps {
   code: string;
-  title: string; // Add title prop to filter out the file name
 }
 
-export function MDXComponent({ code, title }: MDXComponentProps) {
+export function MDXComponent({ code }: MDXComponentProps) {
   const Component = useMDXComponent(code);
-  const [headings, setHeadings] = useState<
-    Array<{ id: string; text: string; level: number }>
-  >([]);
+  const articleRef = useRef<HTMLElement>(null);
+  const [headings, setHeadings] = useState<Array<{ id: string; text: string }>>(
+    []
+  );
 
   useEffect(() => {
-    const headingElements = Array.from(document.querySelectorAll("h1, h2"));
-    const newHeadings = headingElements
-      .map((heading) => ({
-        id: heading.id,
-        text: heading.textContent || "",
-        level: parseInt(heading.tagName[1] || ""), // Get the heading level (1 for h1, 2 for h2)
+    const found = articleRef.current?.querySelectorAll("h2[id]") ?? [];
+    setHeadings(
+      Array.from(found).map(({ id, textContent }) => ({
+        id,
+        text: textContent ?? "",
       }))
-      .filter(
-        (heading) =>
-          heading.text !== "Table of Contents" &&
-          heading.text !== "Blog Name" &&
-          heading.text !== title // Exclude the file name (title)
-      ); // Exclude unwanted headings
-
-    setHeadings(newHeadings);
-  }, [code, title]); // Add title to the dependency array
+    );
+  }, [code]);
 
   return (
-    <article className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-bold prose-a:text-primary prose-pre:bg-slate-950">
-      <TableOfContents headings={headings} /> {/* Render the TableOfContents */}
+    <article
+      ref={articleRef}
+      className="mdx prose prose-slate max-w-none dark:prose-invert prose-headings:font-bold prose-a:text-primary prose-pre:bg-slate-950 prose-code:before:content-none prose-code:after:content-none"
+    >
+      <TableOfContents headings={headings} />
       <Component components={components} />
     </article>
   );
