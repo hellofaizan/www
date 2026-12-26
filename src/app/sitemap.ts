@@ -1,29 +1,15 @@
 import { MetadataRoute } from "next";
-import { notes } from "#site/content";
+import { getPublishedPosts } from "~/lib/posts";
+import { absoluteUrl } from "~/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://mohammadfaizan.com";
+  const pages = ["/", "/about", "/projects", "/notes", "/contact", "/resume"];
 
-  const staticRoutes = [
-    "",
-    "/about",
-    "/projects",
-    "/notes",
-    "/contact",
-    "/resume",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString(),
-    changeFrequency: "monthly" as const,
-    priority: route === "" ? 1 : 0.8,
-  }));
-
-  const noteRoutes = notes.map((post) => ({
-    url: `${baseUrl}/${post.slug}`,
-    lastModified: post.date,
-    changeFrequency: "weekly" as const,
-    priority: 0.6,
-  }));
-
-  return [...staticRoutes, ...noteRoutes];
+  return [
+    ...pages.map((path) => ({ url: absoluteUrl(path) })),
+    ...getPublishedPosts().map((post) => ({
+      url: absoluteUrl(`/${post.slug}`),
+      lastModified: post.updated ?? post.date,
+    })),
+  ];
 }

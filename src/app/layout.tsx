@@ -4,16 +4,27 @@ import "~/styles/globals.css";
 import { ThemeProvider } from "~/hooks/theme-provider";
 import Script from "next/script";
 import { SiteShell } from "~/components/site-shell";
+import { JsonLd } from "~/components/json-ld";
+import { SITE_URL, siteConfig } from "~/lib/site";
+import { siteGraph } from "~/lib/structured-data";
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121212" },
+  ],
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://mohammadfaizan.com"),
-  title: "Mohammad Faizan | Full Stack Android and Web Developer | India",
-  description:
-    "Mohammad Faizan, experienced Full Stack Android and Web Developer and specializing in React, Arduino, Java, and Kotlin. Creating responsive web applications and native Android apps | Building internet products",
+  metadataBase: new URL(SITE_URL),
+  title: { default: siteConfig.title, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name, url: SITE_URL }],
+  creator: siteConfig.name,
+  alternates: {
+    types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+  },
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon-16x16.png",
@@ -30,94 +41,14 @@ export const metadata: Metadata = {
   other: {
     "msapplication-TileColor": "#da532c",
   },
-  openGraph: {
-    title: "Mohammad Faizan | Full Stack Android and Web Developer | India",
-    description:
-      "Mohammad Faizan, experienced Full Stack Android and Web Developer and specializing in React, Arduino, Java, and Kotlin. Creating responsive web applications and native Android apps | Building internet products",
-    type: "website",
-    locale: "en_US",
-    url: "https://mohammadfaizan.com",
-    images: "/portfolio.png",
-    siteName: "Mohammad Faizan | Full Stack Android and Web Developer | India",
-  },
-  twitter: {
-    site: "@curiousfaizaan",
-    images: "/portfolio.png",
-    card: "summary_large_image",
-    title: "Mohammad Faizan | Full Stack Android and Web Developer | India",
-    description:
-      "Mohammad Faizan, experienced Full Stack Android and Web Developer and specializing in React, Arduino, Java, and Kotlin. Creating responsive web applications and native Android apps | Building internet products",
-    creator: "@curiousfaizaan",
-  },
-  keywords: [
-    "Mohammad Faizan Developer Portfolio",
-    "Mohammad Faizan Front-End Developer Jammu Kashmir",
-    "Mohammad Faizan Android App Developer India",
-    "Mohammad Faizan Full Stack Developer",
-
-    // Role Based Keywords
-    "Mohammad Faizan Front-End Web Developer",
-    "Mohammad Faizan Android Developer",
-    "Mohammad Faizan Mobile App Developer",
-    "Mohammad Faizan UI/UX Developer",
-    "Mohammad Faizan JavaScript Developer",
-    "Mohammad Faizan React Developer",
-
-    // Technical Skills Keywords
-    "Mohammad Faizan HTML CSS JavaScript Developer",
-    "Mohammad Faizan Android Development Expert",
-    "Mohammad Faizan React.js Developer",
-    "Mohammad Faizan Next.js Projects",
-    "Mohammad Faizan Mobile-First Developer",
-    "Mohammad Faizan Responsive Web Designer",
-    "Mohammad Faizan Java Kotlin Developer",
-    "Mohammad Faizan Android SDK Expert",
-    "Mohammad Faizan Material Design Developer",
-    "Mohammad Faizan Tailwind CSS Expert",
-
-    // Interest Based Keywords
-    "Mohammad Faizan AI ML Developer",
-    "Mohammad Faizan Open Source Contributor",
-    "Mohammad Faizan SaaS Developer",
-    "Mohammad Faizan Developer Tools Expert",
-    "Mohammad Faizan UX Designer",
-    "Mohammad Faizan IoT Developer",
-    "Mohammad Faizan Tech Innovator",
-
-    // Location Based Keywords
-    "Mohammad Faizan Developer Jammu Kashmir",
-    "Mohammad Faizan Indian Developer",
-    "Mohammad Faizan Remote Developer India",
-    "Mohammad Faizan Freelance Developer India",
-    "Hire Mohammad Faizan Front-End Developer India",
-    "Mohammad Faizan Android App Developer Portfolio",
-    "Mohammad Faizan Custom Web Applications",
-    "Mohammad Faizan Mobile App Development Services",
-    "Mohammad Faizan React Native Development",
-    "Mohammad Faizan Modern Web Developer",
-    "Mohammad Faizan UI UX Development Projects",
-
-    // Action Based Keywords
-    "Hire Mohammad Faizan Android Developer",
-    "Hire Mohammad Faizan Front-End Developer",
-    "Mohammad Faizan Web Development Projects",
-    "Mohammad Faizan Mobile App Projects",
-    "Mohammad Faizan Developer Collaboration",
-    "Mohammad Faizan Tech Consultation",
-
-    // Emerging Tech Keywords
-    "Mohammad Faizan DSA Developer",
-    "Mohammad Faizan Competitive Programming",
-    "Mohammad Faizan AI Integration Expert",
-    "Mohammad Faizan Modern Web Technologies",
-    "Mohammad Faizan Tech Stack Expert",
-  ],
   robots: {
     index: true,
     follow: true,
     googleBot: {
       index: true,
       follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   category: "technology",
@@ -130,35 +61,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={
           GeistSans.className + " min-h-dvh md:min-h-screen bg-background"
         }
       >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: "Mohammad Faizan",
-              jobTitle: "Web Developer, Software Engineer",
-              description:
-                "Mohammad Faizan is a web developer and software engineer from Kashmir, India. Not the Pakistani cricketer.",
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: "Kashmir",
-                addressCountry: "India",
-              },
-              url: "https://mohammadfaizan.com/",
-              sameAs: [
-                "https://twitter.com/curiousfaizaan",
-                "https://github.com/hellofaizan",
-              ],
-            }),
-          }}
-        />
+        <JsonLd data={siteGraph} />
         {/* Seline Analytics */}
         <Script
           src="https://cdn.seline.com/seline.js"
