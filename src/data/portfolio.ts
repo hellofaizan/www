@@ -20,6 +20,8 @@ export interface ProjectEntry {
   status: string;
   stack: string;
   highlights: string[];
+  /** True for projects in someone else's repository or built with others. */
+  team?: boolean;
 }
 
 export const experienceData: ExperienceEntry[] = [
@@ -80,6 +82,7 @@ export const projectsData: ProjectEntry[] = [
     link: "https://curtainai-brown.vercel.app",
     github: "https://github.com/NDISBACK/Curtainai",
     status: "Live",
+    team: true,
     highlights: [
       "Built a **multi-tenant AI decision engine** enabling workspaces to define skills, triggers, escalation rules, and automated customer support workflows through scalable **REST APIs**.",
       "Designed and optimized a **hybrid retrieval pipeline** using OpenAI embeddings, **pgvector similarity search**, Jaccard overlap ranking, and Reciprocal Rank Fusion (RRF) scoring.",
@@ -96,6 +99,7 @@ export const projectsData: ProjectEntry[] = [
     link: "https://snapsense.mohammadfaizan.com",
     github: "https://github.com/hellofaizan/SnapSense",
     status: "Live",
+    team: true,
     highlights: [
       "Built a cross-platform **Electron tray app** for AI screenshot capture, OCR, and visual analysis workflows.",
       "Developed fullscreen region capture using **desktopCapturer**, desktop streams, and canvas-based crop selection.",
