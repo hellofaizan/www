@@ -4,33 +4,18 @@ import Profile from "~/app/(home)/components/Profile";
 import SectionSeparator from "~/components/separator";
 import MainSkills from "./components/mainskills";
 import Pinnedprojects from "./components/pinnedprojects";
-import Socials from "./components/socials";
 import FeatNotes from "./components/FeatNotes";
-import { sortPostsByDate } from "~/lib/posts";
-import { notes } from "#site/content";
+import { getPublishedPosts } from "~/lib/posts";
 import Experience from "./components/experience";
 import Education from "./components/education";
-import { Metadata } from "next";
+import { SocialLinks } from "~/components/social-links";
+import { pageMetadata, siteConfig } from "~/lib/site";
 
-export const metadata: Metadata = {
-  title: "Mohammad Faizan | Portfolio, Projects, Notes, and More",
-  description: "Welcome to Mohammad Faizan's portfolio. Explore projects, notes, experience, and ways to connect. Web developer, designer, and creator.",
-  openGraph: {
-    title: "Mohammad Faizan | Portfolio, Projects, Notes, and More",
-    description: "Welcome to Mohammad Faizan's portfolio. Explore projects, notes, experience, and ways to connect. Web developer, designer, and creator.",
-    url: "https://mohammadfaizan.com/",
-    siteName: "Mohammad Faizan Portfolio",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Mohammad Faizan | Portfolio, Projects, Notes, and More",
-    description: "Welcome to Mohammad Faizan's portfolio. Explore projects, notes, experience, and ways to connect. Web developer, designer, and creator.",
-  },
-  alternates: {
-    canonical: "https://mohammadfaizan.com/",
-  },
-};
+export const metadata = pageMetadata({
+  title: siteConfig.title,
+  description: siteConfig.description,
+  path: "/",
+});
 
 export default function Home() {
   const basicInfo =
@@ -42,14 +27,14 @@ export default function Home() {
   const aboutMe2 =
     "I've also worked on two team projects. SnapSense is a desktop app that answers questions about your screenshots, and Curtain AI helps AI support agents make decisions. Away from the screen, I'm designing my own keyboard in KiCad.";
 
-  const featNotes = sortPostsByDate(notes.filter((post) => post.featured));
+  const hasPosts = getPublishedPosts().length > 0;
 
   return (
     <main className="flex flex-col gap-8 md:gap-10">
       <Profile />
       <AboutMe text={basicInfo} />
       <Connect />
-      <SectionSeparator title="ABOUT ME" />
+      <SectionSeparator title="ABOUT ME" heading />
       <section>
         <div className="flex flex-col gap-3">
           <AboutMe text={aboutMe1} />
@@ -57,29 +42,29 @@ export default function Home() {
         </div>
       </section>
       <MainSkills />
-      <SectionSeparator title="EDUCATION" />
+      <SectionSeparator title="EDUCATION" heading />
       <section>
         <Education />
       </section>
-      <SectionSeparator title="EXPERIENCE" />
+      <SectionSeparator title="EXPERIENCE" heading />
       <section>
         <Experience />
       </section>
-      <SectionSeparator title="PROJECTS" link="/projects" />
+      <SectionSeparator title="PROJECTS" link="/projects" heading />
       <section>
         <Pinnedprojects />
       </section>
-      {featNotes.length > 0 && (
+      {hasPosts && (
         <>
-          <SectionSeparator title="NOTES" link="/notes" />
+          <SectionSeparator title="BLOG" link="/notes" heading />
           <section>
             <FeatNotes />
           </section>
         </>
       )}
-      <SectionSeparator title="FIND ME AROUND GLOBE" />
+      <SectionSeparator title="FIND ME ONLINE" heading />
       <section>
-        <Socials />
+        <SocialLinks />
       </section>
     </main>
   );
