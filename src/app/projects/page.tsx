@@ -1,67 +1,31 @@
-import React from "react";
-import { Metadata } from "next";
+import { JsonLd } from "~/components/json-ld";
 import ProjectCard from "~/components/projectcard";
 import { projectsData } from "~/data/portfolio";
+import { pageMetadata } from "~/lib/site";
+import { projectsPageData } from "~/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "Projects | Mohammad Faizan",
+export const metadata = pageMetadata({
+  title: "Projects | Mohammad Faizan, Full-Stack and Android Developer",
   description:
-    "Explore Mohammad Faizan's full-stack web, AI, and desktop projects including Unilink, Curtain AI, and SnapSense.",
-  openGraph: {
-    title: "Projects | Mohammad Faizan",
-    description:
-      "Explore Mohammad Faizan's full-stack web, AI, and desktop projects including Unilink, Curtain AI, and SnapSense.",
-    url: "https://mohammadfaizan.com/projects",
-    siteName: "Mohammad Faizan Portfolio",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Projects | Mohammad Faizan",
-    description:
-      "Explore Mohammad Faizan's full-stack web, AI, and desktop projects including Unilink, Curtain AI, and SnapSense.",
-  },
-  alternates: {
-    canonical: "https://mohammadfaizan.com/projects",
-  },
-};
+    "Web, Android and desktop projects by Mohammad Faizan, including Unilink, HabitQuest, Curtain AI and SnapSense, with live sites and source code.",
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   return (
-    <main className="flex flex-col gap-8 md:gap-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: "Projects | Mohammad Faizan",
-            description:
-              "Full-stack web, AI, and desktop projects by Mohammad Faizan.",
-            url: "https://mohammadfaizan.com/projects",
-          }),
-        }}
-      />
+    <main className="flex flex-col gap-6 md:gap-8">
+      <JsonLd data={projectsPageData} />
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold">Projects</h1>
-        <p className="text-muted-foreground mt-1">
-          Production apps across full-stack SaaS, AI infrastructure, and desktop
-          tooling.
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+          Projects
+        </h1>
+        <p className="mt-1 text-muted-foreground">
+          Web apps, an Android app, and team projects in AI and desktop tools.
         </p>
       </div>
       <div className="flex flex-col gap-6">
-        {projectsData.map((project, index) => (
-          <ProjectCard
-            key={index}
-            title={project.title}
-            description={project.description}
-            stack={project.stack}
-            logo={project.logo}
-            link={project.link}
-            github={project.github}
-            status={project.status}
-            highlights={project.highlights}
-          />
+        {projectsData.map((project) => (
+          <ProjectCard key={project.title} {...project} headingLevel="h2" />
         ))}
       </div>
     </main>
