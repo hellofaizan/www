@@ -9,6 +9,16 @@ const isProduction = process.env.NODE_ENV === "production";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  poweredByHeader: false,
+  async redirects() {
+    return [
+      // Unfinished pages that search engines had already listed.
+      { source: "/links", destination: "/about", permanent: true },
+      { source: "/stats", destination: "/projects", permanent: true },
+      { source: "/blog", destination: "/notes", permanent: true },
+      { source: "/blog/:slug", destination: "/notes/:slug", permanent: true },
+    ];
+  },
   eslint: {
     ignoreDuringBuilds: isProduction,
   },

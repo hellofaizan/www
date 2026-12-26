@@ -20,11 +20,13 @@ const notes = defineCollection({
       title: s.string().max(99),
       description: s.string().max(999).optional(),
       date: s.isodate(),
+      updated: s.isodate().optional(),
       published: s.boolean().default(true),
       featured: s.boolean().default(false),
       Author: s.string().max(99),
       AuthorUrl: s.string().optional(),
       body: s.mdx(),
+      metadata: s.metadata(),
     })
     .transform(computedFields),
 });
