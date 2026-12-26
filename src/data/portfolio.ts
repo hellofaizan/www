@@ -61,6 +61,18 @@ export const projectsData: ProjectEntry[] = [
     ],
   },
   {
+    title: "HabitQuest",
+    description: "Android Habit Tracker",
+    stack: "Kotlin, Jetpack Compose, Room",
+    logo: "/projectlogos/habitquest.svg",
+    link: "",
+    github: "https://github.com/hellofaizan/HabitQuest",
+    status: "",
+    highlights: [
+      "Built an **Android habit tracker** with streaks, reminders, charts and **home screen widgets**.",
+    ],
+  },
+  {
     title: "Curtain AI",
     description: "Multi-Tenant AI Support Decision Engine",
     stack: "TypeScript, Node.js, Express, Supabase, pgvector, OpenAI, MCP",
