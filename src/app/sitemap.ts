@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/notes",
     "/contact",
     "/resume",
-    "/stats",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString(),
