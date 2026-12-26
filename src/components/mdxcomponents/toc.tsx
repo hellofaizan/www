@@ -1,74 +1,34 @@
-import { useEffect, useState } from "react";
-import { useMediaQuery } from "~/hooks/use-media-query";
-import { ChevronsUpDown } from "lucide-react";
-import { Button } from "~/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "~/components/ui/collapsible";
+import { ChevronDown } from "lucide-react";
 
-export function TableOfContents({
-  headings,
-}: {
-  headings: Array<{ id: string; text: string; level: number }>;
-}) {
-  const [toc, setToc] = useState(headings);
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const [isOpen, setIsOpen] = useState(true);
-  const [mIsOpen, mSetIsOpen] = useState(false);
+interface TableOfContentsProps {
+  headings: Array<{ id: string; text: string }>;
+}
 
-  useEffect(() => {
-    setToc(headings);
-  }, [headings]);
-
-  const cleanText = (text: string) => {
-    // Remove '#' and '(h1)', '(h2)' from the text
-    return text.replace(/#|\s*\(h[1-6]\)/g, "").trim();
-  };
+export function TableOfContents({ headings }: TableOfContentsProps) {
+  if (headings.length < 3) return null;
 
   return (
-    <div className="border rounded-lg px-2 mb-4">
-      <Collapsible
-        open={mIsOpen}
-        onOpenChange={mSetIsOpen}
-        className="space-y-2"
-      >
-        <CollapsibleTrigger asChild>
-          <div
-            className="flex items-center justify-between cursor-pointer"
-            title={isOpen ? "Collapse" : "Expand"}
-          >
-            <h3 className="text-lg font-bold mb-0 mt-0 pl-7">
-              Table of Contents
-            </h3>
-            <Button variant="ghost" size="sm" className="w-9 p-0 mt-2 mb-2">
-              <ChevronsUpDown className="h-4 w-4" />
-              <span className="sr-only">Toggle</span>
-            </Button>
-          </div>
-        </CollapsibleTrigger>
-
-        <CollapsibleContent className="space-y-2">
-          <ul className="list-disc pl-5 my-0 mb-3 mt-0">
-            {toc.map((heading) => (
-              <li
-                key={heading.id}
-                className={heading.level === 2 ? "ml-4 text-gray-400" : ""}
-              >
-                <a
-                  href={`#${heading.id}`}
-                  className={`hover:underline ${
-                    heading.level === 2 ? "text-gray-400" : "text-blue-600"
-                  }`}
-                >
-                  {cleanText(heading.text)} {/* Cleaned text */}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </CollapsibleContent>
-      </Collapsible>
-    </div>
+    <details className="not-prose group mb-6 rounded-xl border border-border/80 bg-card/50 px-4 py-3 dark:bg-card/30">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        On this page
+        <ChevronDown
+          size={16}
+          className="text-muted-foreground transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <ul className="mt-3 space-y-2 text-sm">
+        {headings.map(({ id, text }) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {text.replace(/#$/, "").trim()}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

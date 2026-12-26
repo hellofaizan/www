@@ -1,16 +1,15 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const CodeBlockWithCopy = ({ children }: any) => {
   const [isCopied, setIsCopied] = useState(false);
+  const blockRef = useRef<HTMLDivElement>(null);
 
   const copyToClipboard = async () => {
     try {
-      // Get the pre element's text content
-      const preElement = document.querySelector("pre");
-      const codeElement = preElement?.querySelector("code");
+      const codeElement = blockRef.current?.querySelector("pre code");
       const codeToCopy = codeElement?.textContent || "";
 
       await navigator.clipboard.writeText(codeToCopy);
@@ -23,7 +22,7 @@ const CodeBlockWithCopy = ({ children }: any) => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={blockRef}>
       <button
         onClick={copyToClipboard}
         className="absolute right-2 text-xs flex gap-1 items-center top-2 p-2 rounded-lg cursor-pointer z-20 dark:bg-muted bg-muted-foreground/15 hover:bg-muted/45"
