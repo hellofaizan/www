@@ -33,7 +33,7 @@ export default function NotesPage() {
         </p>
       </div>
       {posts.length > 0 ? (
-        <PostGrid posts={posts} headingLevel="h2" />
+        <PostGrid posts={posts} headingLevel="h2" showCover />
       ) : (
         <p className="text-muted-foreground">No posts yet.</p>
       )}

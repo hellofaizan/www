@@ -1,4 +1,5 @@
 import { ArrowUpRight, Calendar, Clock } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Note } from "#site/content";
 import { PortfolioCard } from "~/components/portfolio-card";
@@ -8,11 +9,26 @@ import { cn } from "~/lib/utils";
 interface PostCardProps {
   post: Note;
   headingLevel?: "h2" | "h3";
+  showCover?: boolean;
 }
 
-function PostCard({ post, headingLevel: Heading = "h3" }: PostCardProps) {
+function PostCard({
+  post,
+  headingLevel: Heading = "h3",
+  showCover = false,
+}: PostCardProps) {
   return (
     <PortfolioCard className="group relative flex h-full flex-col gap-2 focus-within:border-foreground/30">
+      {showCover && post.cover ? (
+        <Image
+          src={post.cover.src}
+          alt={post.cover.alt}
+          width={1920}
+          height={1080}
+          sizes="(min-width: 768px) 360px, 100vw"
+          className="mb-2 h-auto w-full rounded-lg border"
+        />
+      ) : null}
       <Heading className="text-balance text-base font-semibold leading-snug tracking-tight md:text-lg">
         <Link
           href={`/${post.slug}`}
@@ -39,9 +55,11 @@ function PostCard({ post, headingLevel: Heading = "h3" }: PostCardProps) {
 interface PostGridProps {
   posts: Note[];
   headingLevel?: "h2" | "h3";
+  /** Shows each post's picture, if it has one, at the top of its card. */
+  showCover?: boolean;
 }
 
-export function PostGrid({ posts, headingLevel }: PostGridProps) {
+export function PostGrid({ posts, headingLevel, showCover }: PostGridProps) {
   return (
     <div
       className={cn(
@@ -50,7 +68,12 @@ export function PostGrid({ posts, headingLevel }: PostGridProps) {
       )}
     >
       {posts.map((post) => (
-        <PostCard key={post.slug} post={post} headingLevel={headingLevel} />
+        <PostCard
+          key={post.slug}
+          post={post}
+          headingLevel={headingLevel}
+          showCover={showCover}
+        />
       ))}
     </div>
   );
