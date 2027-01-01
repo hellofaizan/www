@@ -2,13 +2,15 @@
 title: "Fixing a garbled day grid in an Android Glance widget"
 description: "My habit tracker's home screen widget showed 182 days as stretched, broken bars on a real phone. Drawing the grid as one bitmap fixed it. Here's the Kotlin code."
 date: 2026-12-26
+updated: 2027-01-01
 Author: Mohammad Faizan
 AuthorUrl: "https://www.mohammadfaizan.com/about"
 published: true
 featured: true
+projects: ["habitquest"]
 ---
 
-[HabitQuest](https://github.com/hellofaizan/HabitQuest) is an Android habit tracker I'm building with Kotlin, Jetpack Compose and Room. Each habit has a graph like the one on a GitHub profile: 26 columns of 7 days, so 182 small squares that fill in as you keep the habit.
+[HabitQuest](/projects/habitquest) is an Android habit tracker I'm building with Kotlin, Jetpack Compose and Room. Each habit has a graph like the one on a GitHub profile: 26 columns of 7 days, so 182 small squares that fill in as you keep the habit.
 
 I wanted the same graph on the home screen, so I built a widget with Jetpack Glance. In the app the grid looked right. On a real phone the widget didn't: the squares turned into a few stretched bars, and the 182 days collapsed into a small, broken grid.
 

@@ -31,10 +31,7 @@ const linkClass =
 export function Navbar() {
   const pathname = usePathname();
   const isActive = (path: string) => {
-    if (path === "/notes") {
-      return pathname === path || pathname.startsWith("/notes/");
-    }
-    return pathname === path;
+    return pathname === path || pathname.startsWith(`${path}/`);
   };
 
   return (

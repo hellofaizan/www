@@ -1,5 +1,6 @@
 import type { Note } from "#site/content";
-import { projectsData } from "~/data/portfolio";
+import { experienceData, projectsData, type ProjectEntry } from "~/data/portfolio";
+import type { ProjectPage } from "~/data/project-pages";
 import { absoluteUrl, profileLinks, siteConfig } from "~/lib/site";
 
 const PERSON_ID = `${absoluteUrl("/")}#person`;
@@ -31,6 +32,11 @@ const person = {
     alternateName: "NIT Srinagar",
     url: "https://nitsri.ac.in",
   },
+  worksFor: experienceData.map(({ company, link }) => ({
+    "@type": "Organization",
+    name: company,
+    url: link,
+  })),
   knowsAbout: [
     "Next.js",
     "React",
@@ -68,6 +74,20 @@ export const aboutPageData = {
   mainEntity: personRef,
 };
 
+const projectUrl = (slug: string) => absoluteUrl(`/projects/${slug}`);
+const appId = (slug: string) => `${projectUrl(slug)}#app`;
+
+function breadcrumbs(crumbs: Array<{ name: string; item: string }>) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      ...crumb,
+    })),
+  };
+}
+
 export const projectsPageData = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -79,17 +99,50 @@ export const projectsPageData = {
     itemListElement: projectsData.map((project, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "SoftwareSourceCode",
-        name: project.title,
-        description: project.description,
-        codeRepository: project.github,
-        ...(project.link ? { url: project.link } : {}),
-        ...(project.team ? { contributor: personRef } : { author: personRef }),
-      },
+      name: project.title,
+      url: projectUrl(project.slug),
     })),
   },
 };
+
+/** The app on a project's own page. Team projects list a contributor, not an author. */
+export function projectData(project: ProjectEntry, page: ProjectPage) {
+  const url = projectUrl(project.slug);
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url,
+        url,
+        name: page.metaTitle,
+        description: page.metaDescription,
+        dateModified: page.updated,
+        inLanguage: "en",
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: { "@id": appId(project.slug) },
+      },
+      {
+        "@type": page.appType,
+        "@id": appId(project.slug),
+        name: project.title,
+        description: page.metaDescription,
+        applicationCategory: page.appCategory,
+        operatingSystem: page.operatingSystem,
+        image: absoluteUrl(project.logo),
+        url: project.link || url,
+        sameAs: project.github,
+        ...(project.team ? { contributor: personRef } : { author: personRef }),
+      },
+      breadcrumbs([
+        { name: "Home", item: absoluteUrl("/") },
+        { name: "Projects", item: absoluteUrl("/projects") },
+        { name: project.title, item: url },
+      ]),
+    ],
+  };
+}
 
 export const blogPageData = {
   "@context": "https://schema.org",
@@ -118,19 +171,21 @@ export function postData(post: Note) {
         inLanguage: "en",
         author: personRef,
         publisher: personRef,
+        ...(post.projects.length > 0
+          ? {
+              mentions: post.projects.map((slug) => ({
+                "@type": "WebPage",
+                "@id": projectUrl(slug),
+                url: projectUrl(slug),
+              })),
+            }
+          : {}),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { name: "Home", item: absoluteUrl("/") },
-          { name: "Blog", item: absoluteUrl("/notes") },
-          { name: post.title, item: url },
-        ].map((crumb, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          ...crumb,
-        })),
-      },
+      breadcrumbs([
+        { name: "Home", item: absoluteUrl("/") },
+        { name: "Blog", item: absoluteUrl("/notes") },
+        { name: post.title, item: url },
+      ]),
     ],
   };
 }

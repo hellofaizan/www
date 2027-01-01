@@ -23,6 +23,8 @@ const notes = defineCollection({
       updated: s.isodate().optional(),
       published: s.boolean().default(true),
       featured: s.boolean().default(false),
+      /** Slugs of the projects this post is about, from src/data/portfolio.ts. */
+      projects: s.array(s.string()).default([]),
       Author: s.string().max(99),
       AuthorUrl: s.string().optional(),
       body: s.mdx(),

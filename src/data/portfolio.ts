@@ -13,6 +13,8 @@ export interface ExperienceEntry {
 
 export interface ProjectEntry {
   title: string;
+  /** Address of the project's own page: /projects/<slug>. */
+  slug: string;
   description: string;
   logo: string;
   link: string;
@@ -48,6 +50,7 @@ export const experienceData: ExperienceEntry[] = [
 export const projectsData: ProjectEntry[] = [
   {
     title: "Unilink",
+    slug: "unilink",
     description: "Full-Stack Link-in-Bio SaaS Platform",
     stack: "Next.js 16, React 19, TypeScript, Prisma, PostgreSQL, NextAuth v5",
     logo: "/projectlogos/unilink.svg",
@@ -64,6 +67,7 @@ export const projectsData: ProjectEntry[] = [
   },
   {
     title: "HabitQuest",
+    slug: "habitquest",
     description: "Android Habit Tracker",
     stack: "Kotlin, Jetpack Compose, Room, WorkManager, Glance, Coroutines",
     logo: "/projectlogos/habitquest.svg",
@@ -80,6 +84,7 @@ export const projectsData: ProjectEntry[] = [
   },
   {
     title: "Playlist Trimmer",
+    slug: "playlist-trimmer",
     description: "YouTube Playlist Trimmer for Studying",
     stack: "Next.js 16, React 19, TypeScript, Tailwind CSS, dnd-kit",
     logo: "/projectlogos/playlist-trimmer.svg",
@@ -94,6 +99,7 @@ export const projectsData: ProjectEntry[] = [
   },
   {
     title: "Curtain AI",
+    slug: "curtain-ai",
     description: "Multi-Tenant AI Support Decision Engine",
     stack: "TypeScript, Node.js, Express, Supabase, pgvector, OpenAI, MCP",
     logo: "/projectlogos/curtain-ai.svg",
@@ -111,6 +117,7 @@ export const projectsData: ProjectEntry[] = [
   },
   {
     title: "SnapSense",
+    slug: "snapsense",
     description: "AI Screenshot & Visual Intelligence Utility",
     stack: "Electron, JavaScript, Groq/OpenAI APIs, IPC, Chromium Capture APIs",
     logo: "/projectlogos/snapsense.svg",

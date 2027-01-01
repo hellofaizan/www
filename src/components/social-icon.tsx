@@ -2,6 +2,7 @@ import {
   IconBrandGithub,
   IconBrandInstagram,
   IconBrandLinkedin,
+  IconBrandMedium,
   IconBrandX,
 } from "@tabler/icons-react";
 import { Globe2 } from "lucide-react";
@@ -22,6 +23,8 @@ export function SocialIcon({ icon }: SocialIconProps) {
       return <IconBrandX className={className} aria-hidden />;
     case "instagram":
       return <IconBrandInstagram className={className} aria-hidden />;
+    case "medium":
+      return <IconBrandMedium className={className} aria-hidden />;
     case "peerlist":
       return (
         // eslint-disable-next-line @next/next/no-img-element

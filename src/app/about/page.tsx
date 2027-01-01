@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Facts } from "~/components/facts";
 import { JsonLd } from "~/components/json-ld";
 import SectionSeparator from "~/components/separator";
 import { SocialLinks } from "~/components/social-links";
@@ -58,15 +59,20 @@ export default function AboutPage() {
         </p>
         <p>
           On my own I built{" "}
-          <a href="https://unilink.mohammadfaizan.com" className={linkClass}>
+          <Link href="/projects/unilink" className={linkClass}>
             Unilink
-          </a>
-          , a live link-in-bio app, and{" "}
-          <a href="https://github.com/hellofaizan/HabitQuest" className={linkClass}>
+          </Link>
+          , a live link-in-bio app,{" "}
+          <Link href="/projects/habitquest" className={linkClass}>
             HabitQuest
-          </a>
-          , an Android habit tracker. Away from the screen, I&apos;m designing my
-          own keyboard in KiCad. You can see more on my{" "}
+          </Link>
+          , an Android habit tracker, and{" "}
+          <Link href="/projects/playlist-trimmer" className={linkClass}>
+            Playlist Trimmer
+          </Link>
+          , which removes videos you don&apos;t need from a YouTube playlist.
+          Away from the screen, I&apos;m designing my own keyboard in KiCad. You
+          can see more on my{" "}
           <Link href="/projects" className={linkClass}>
             projects page
           </Link>{" "}
@@ -78,17 +84,7 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {facts.map(({ label, value }) => (
-          <div
-            key={label}
-            className="rounded-xl border border-border/80 bg-card/50 px-4 py-3 dark:bg-card/30"
-          >
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-0.5 text-sm font-medium md:text-base">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Facts items={facts} />
 
       <section className="flex flex-col gap-6">
         <SectionSeparator title="Find me online" heading />

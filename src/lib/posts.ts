@@ -12,6 +12,12 @@ export function getPublishedPosts() {
   return sortPostsByDate(notes.filter((post) => post.published));
 }
 
+export function getPostsAboutProject(projectSlug: string) {
+  return getPublishedPosts().filter(({ projects }) =>
+    projects.includes(projectSlug)
+  );
+}
+
 export function formatPostDate(date: string) {
   return new Date(date).toLocaleDateString("en-GB", {
     year: "numeric",

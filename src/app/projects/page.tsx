@@ -7,7 +7,7 @@ import { projectsPageData } from "~/lib/structured-data";
 export const metadata = pageMetadata({
   title: "Projects | Mohammad Faizan, Full-Stack and Android Developer",
   description:
-    "Web, Android and desktop projects by Mohammad Faizan, including Unilink, HabitQuest, Curtain AI and SnapSense, with live sites and source code.",
+    "Web, Android and desktop projects by Mohammad Faizan, including Unilink, HabitQuest, Playlist Trimmer, Curtain AI and SnapSense, with live sites and source code.",
   path: "/projects",
 });
 

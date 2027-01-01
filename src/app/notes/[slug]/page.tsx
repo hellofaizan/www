@@ -6,6 +6,7 @@ import { JsonLd } from "~/components/json-ld";
 import { MDXComponent } from "~/components/mdxcomponent";
 import { PostGrid, PostMeta } from "~/components/post-card";
 import SectionSeparator from "~/components/separator";
+import { projectsData } from "~/data/portfolio";
 import { getPublishedPosts } from "~/lib/posts";
 import { absoluteUrl, siteConfig } from "~/lib/site";
 import { postData } from "~/lib/structured-data";
@@ -66,6 +67,10 @@ export default function Page({ params }: PageProps) {
     .filter(({ slug }) => slug !== post.slug)
     .slice(0, 2);
 
+  const postProjects = projectsData.filter(({ slug }) =>
+    post.projects.includes(slug)
+  );
+
   return (
     <main className="flex flex-col gap-8">
       <JsonLd data={postData(post)} />
@@ -89,6 +94,23 @@ export default function Page({ params }: PageProps) {
       </div>
 
       <MDXComponent code={post.body} />
+
+      {postProjects.length > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {postProjects.length > 1 ? "Projects" : "Project"} in this post:{" "}
+          {postProjects.map(({ slug, title }, index) => (
+            <span key={slug}>
+              {index > 0 ? ", " : null}
+              <Link
+                href={`/projects/${slug}`}
+                className="font-medium text-foreground underline decoration-dashed underline-offset-4 hover:text-blue-500"
+              >
+                {title}
+              </Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
 
       <a
         href={`https://github.com/hellofaizan/www/blob/master/content/${post.slug}.mdx`}

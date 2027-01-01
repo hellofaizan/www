@@ -19,6 +19,7 @@ export const profileLinks = [
   { name: "LinkedIn", link: "https://www.linkedin.com/in/hellofaizaan/", icon: "linkedin" },
   { name: "GitHub", link: "https://github.com/hellofaizan", icon: "github" },
   { name: "Peerlist", link: "https://peerlist.io/hellofaizan", icon: "peerlist" },
+  { name: "Medium", link: "https://medium.com/@mohammadfaizaan", icon: "medium" },
   { name: "X/Twitter", link: "https://x.com/curiousfaizaan", icon: "x" },
   { name: "Instagram", link: "https://www.instagram.com/hellofaizaan", icon: "instagram" },
 ] as const;
@@ -31,6 +32,8 @@ interface PageMetadataOptions {
   title: string;
   description: string;
   path: string;
+  /** Set when the page's folder has its own opengraph-image file. */
+  hasOwnImage?: boolean;
 }
 
 /** Title, description, canonical address and share preview for a normal page. */
@@ -38,11 +41,16 @@ export function pageMetadata({
   title,
   description,
   path,
+  hasOwnImage = false,
 }: PageMetadataOptions): Metadata {
   const url = absoluteUrl(path);
-  const images = [
-    { url: "/og.png", width: 1200, height: 630, alt: siteConfig.title },
-  ];
+  const shareImage = hasOwnImage
+    ? {}
+    : {
+        images: [
+          { url: "/og.png", width: 1200, height: 630, alt: siteConfig.title },
+        ],
+      };
 
   return {
     title: { absolute: title },
@@ -52,7 +60,7 @@ export function pageMetadata({
       title,
       description,
       url,
-      images,
+      ...shareImage,
       siteName: siteConfig.name,
       locale: "en_US",
       type: "website",
@@ -63,7 +71,7 @@ export function pageMetadata({
       creator: siteConfig.twitter,
       title,
       description,
-      images,
+      ...shareImage,
     },
   };
 }
