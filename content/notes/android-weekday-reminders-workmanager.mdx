@@ -1,0 +1,67 @@
+---
+title: "Android reminders on chosen weekdays with WorkManager"
+description: "WorkManager has no setting for \"every Monday and Thursday\". Here's how my habit tracker does it in Kotlin, with one weekly job for each chosen day."
+date: 2027-01-01
+Author: Mohammad Faizan
+AuthorUrl: "https://www.mohammadfaizan.com/about"
+published: true
+featured: true
+projects: ["habitquest"]
+---
+
+WorkManager can repeat a job every 7 days, but it has no setting for "every Monday and Thursday at 8:00". In [HabitQuest](/projects/habitquest), my Android habit tracker, I solved that with one weekly job for each chosen day.
+
+## One job for each day
+
+Each job repeats every 7 days and waits until its first day comes around:
+
+```kotlin
+selectedDays.forEach { dayOfWeek ->
+    val initialDelay = calculateInitialDelayForDay(dayOfWeek, hour, minute)
+
+    val workRequest = PeriodicWorkRequestBuilder<HabitReminderWorker>(7, TimeUnit.DAYS)
+        .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+        .setInputData(Data.Builder().putLong("habit_id", habit.id).build())
+        .build()
+
+    workManager.enqueueUniquePeriodicWork(
+        "habit_reminder_${habit.id}_day_$dayOfWeek",
+        ExistingPeriodicWorkPolicy.REPLACE,
+        workRequest
+    )
+}
+```
+
+The name holds the habit and the day. So I can cancel one day without touching the others, and scheduling twice replaces the old job instead of adding a second one.
+
+## Working out the first delay
+
+The delay is the time until the next chosen day. If that day is today and the time has passed, it moves to next week:
+
+```kotlin
+val daysUntilTarget = (targetDayOfWeek - currentDayOfWeek + 7) % 7
+// set the date and time on candidate, then:
+if (candidate.timeInMillis <= now.timeInMillis) {
+    candidate.add(Calendar.DAY_OF_YEAR, 7)
+}
+```
+
+The `+ 7` matters. Without it, a day earlier in the week gives a negative number.
+
+## Check again before you notify
+
+A habit can be deleted or paused after its job was scheduled. So the worker reads the habit from the database first, and shows a notification only if the habit is active and its reminder is still on.
+
+## After a restart
+
+When the phone restarts, a receiver goes through all habits and schedules their reminders again. That works out each delay from the current time.
+
+## Complete the habit from the notification
+
+The notification has a button that completes the habit without opening the app. It sends a broadcast, and the receiver writes to the database, so it uses `goAsync()` to stay alive until the write is done. It runs the same code as the button in the app, so a tap can't count past the daily target.
+
+## When not to use this
+
+WorkManager isn't exact. Android can delay a job to save battery, so a reminder for 8:00 can arrive later. That's fine for a habit. For an alarm clock, use `AlarmManager` with an exact alarm.
+
+The full code is in [NotificationScheduler.kt](https://github.com/hellofaizan/HabitQuest/blob/master/app/src/main/java/com/mohammadfaizan/habitquest/utils/NotificationScheduler.kt).
