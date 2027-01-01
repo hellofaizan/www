@@ -75,6 +75,20 @@ export const projectsData: ProjectEntry[] = [
     ],
   },
   {
+    title: "Playlist Trimmer",
+    description: "YouTube Playlist Trimmer for Studying",
+    stack: "Next.js 16, React 19, TypeScript, Tailwind CSS, dnd-kit",
+    logo: "/projectlogos/playlist-trimmer.svg",
+    link: "https://playlist.hellofaizan.site",
+    github: "https://github.com/hellofaizan/playlist",
+    status: "Live",
+    highlights: [
+      "Built for **studying from YouTube playlists**, where random or less important videos sit in between the ones you need.",
+      "Paste a playlist link, delete or **drag and drop** to reorder videos, then watch the trimmed playlist on YouTube or **share it as a link**.",
+      "Keeps every edit **inside the URL**, so there is no account, no database, and no YouTube API key.",
+    ],
+  },
+  {
     title: "Curtain AI",
     description: "Multi-Tenant AI Support Decision Engine",
     stack: "TypeScript, Node.js, Express, Supabase, pgvector, OpenAI, MCP",
