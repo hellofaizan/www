@@ -11,6 +11,7 @@ import SectionSeparator from "./separator";
 import { useEffect, useRef, useState } from "react";
 import { TableOfContents } from "./mdxcomponents/toc";
 import Carousel from "./mdxcomponents/carousel";
+import { LalChowk } from "./mdxcomponents/lal-chowk";
 
 const useMDXComponent = (code: string) => {
   const fn = new Function(code);
@@ -49,6 +50,7 @@ const components = {
   Youtube,
   SectionSeparator,
   Carousel,
+  LalChowk,
   // The page title is the only h1, so a "#" heading inside a post becomes an h2.
   h1: (props: any) => <Heading as="h2" {...props} />,
   h2: (props: any) => <Heading as="h2" {...props} />,
