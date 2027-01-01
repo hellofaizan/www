@@ -17,6 +17,8 @@ export interface ProjectPage {
   intro: string;
   facts: Array<{ label: string; value: string }>;
   sections: ProjectSection[];
+  /** "How I built it", where it should say more than the project card does. */
+  built?: string[];
   /** Day this page's text last changed, for the sitemap. */
   updated: string;
 }
@@ -123,6 +125,12 @@ export const projectPages: Record<string, ProjectPage> = {
           "It isn't affiliated with YouTube or Google.",
         ],
       },
+    ],
+    built: [
+      "Every edit lives **inside the URL**: the playlist, the deleted videos and the new order. There's no account, no database and no YouTube API key.",
+      "A **Next.js route handler** reads the public playlist page, and keeps loading more videos when a playlist has over 100.",
+      "Only the part of the order that changed is saved, so moving one video adds about **12 characters** to the link.",
+      "Drag and drop uses **dnd-kit**, and works with a mouse, touch or the keyboard.",
     ],
     updated: "2027-01-01",
   },

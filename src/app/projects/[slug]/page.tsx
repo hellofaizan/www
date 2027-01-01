@@ -109,7 +109,10 @@ export default function ProjectPage({ params }: PageProps) {
       {project.team ? null : (
         <section className="flex flex-col gap-2">
           <h2 className={headingClass}>How I built it</h2>
-          <PortfolioHighlights items={project.highlights} className="md:text-base" />
+          <PortfolioHighlights
+            items={page.built ?? project.highlights}
+            className="md:text-base"
+          />
         </section>
       )}
 
