@@ -1,5 +1,6 @@
 import { ArrowLeft, Pencil } from "lucide-react";
 import { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "~/components/json-ld";
@@ -92,6 +93,18 @@ export default function Page({ params }: PageProps) {
           <PostMeta post={post} />
         </div>
       </div>
+
+      {post.cover ? (
+        <Image
+          src={post.cover.src}
+          alt={post.cover.alt}
+          width={1920}
+          height={1080}
+          sizes="(min-width: 768px) 768px, 100vw"
+          priority
+          className="h-auto w-full rounded-xl border"
+        />
+      ) : null}
 
       <MDXComponent code={post.body} />
 

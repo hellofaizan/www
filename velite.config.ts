@@ -25,6 +25,13 @@ const notes = defineCollection({
       featured: s.boolean().default(false),
       /** Slugs of the projects this post is about, from src/data/portfolio.ts. */
       projects: s.array(s.string()).default([]),
+      /**
+       * Pictures in public/: "src" (1920 x 1080) is at the top of the post, and
+       * "share" (a 1200 x 630 JPEG) is its share preview.
+       */
+      cover: s
+        .object({ src: s.string(), share: s.string(), alt: s.string() })
+        .optional(),
       Author: s.string().max(99),
       AuthorUrl: s.string().optional(),
       body: s.mdx(),
