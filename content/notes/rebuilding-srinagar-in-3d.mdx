@@ -1,0 +1,102 @@
+---
+title: "I rebuilt Srinagar in 3D from free map data"
+description: "A walkable 3D Srinagar that runs in the browser. Most of the buildings weren't on the map, so here's where I found them and what the script had to guess."
+date: 2027-01-02
+Author: Mohammad Faizan
+AuthorUrl: "https://www.mohammadfaizan.com/about"
+published: true
+featured: true
+---
+
+<Image
+  src="/notes/rebuilding-srinagar-in-3d-ghanta-ghar.webp"
+  alt="Ghanta Ghar in the 3D model, turning from day to night"
+  width={480}
+  height={270}
+  unoptimized
+  priority
+  className="h-auto w-full rounded-xl border"
+/>
+
+This is Ghanta Ghar at Lal Chowk, running in a browser. You can walk around it, press N to turn day into night, or press F and fly over the city. The clock on it shows the real time in Srinagar.
+
+It started when I was thinking of making a game in Unity, based on Srinagar city. What I have right now runs in the browser.
+
+The map covers about 8 by 11 km. The detailed parts are Lal Chowk and Rajbagh, Hazratbal, Fore Shore Road, SKUAST and Shalimar Bagh. NIT Srinagar's main gate is in there too, which is where I study. The rest is just land, water and a satellite photo.
+
+There's no Unity in it, or any other game engine. A Python script turns map data into small files, and three.js draws them in the browser.
+
+## Most of the buildings weren't on the map
+
+I used OpenStreetMap for the streets, the river and the lake. But around Lal Chowk, in a square of 1.6 km, it had only about 300 buildings. If you've ever been to Lal Chowk, you know that's not even close.
+
+Overture Maps had the missing ones. It's a free dataset, and it includes building outlines that Google and Microsoft got from satellite photos using machine learning. You don't have to download the whole world for it. DuckDB can read the files online and give you only your area:
+
+```sql
+SELECT id, height, num_floors, ST_AsGeoJSON(geometry)
+FROM read_parquet(
+  's3://overturemaps-us-west-2/release/2026-12-16.0/theme=buildings/type=building/*',
+  hive_partitioning=1)
+WHERE bbox.xmin < 74.82 AND bbox.xmax > 74.80
+  AND bbox.ymin < 34.08 AND bbox.ymax > 34.06
+```
+
+Overture deletes a release after about 60 days, so put the newest date there. I used the November one. It added about 4,900 buildings in the same square, after removing the ones OpenStreetMap already had.
+
+## One long building, many shops
+
+These outlines have a problem. A full row of shops often comes as one long building, so the street looks like a wall.
+
+So the script cuts long blocks into pieces of 5.5 to 11 metres. Each piece becomes its own building with its own height and colour, and the ones on a main road get a shop front. Schools, mosques and hospitals are left alone. These are not the real shop boundaries, but it looks much more like a market.
+
+After the cutting, the full map has around 28,000 buildings.
+
+## The heights are guesses
+
+Almost no building in the data has a height. So the script guesses from what it knows:
+
+- what type of building it is
+- how big it is on the ground
+- whether it's near a main road
+- how tall the buildings around it are, if someone has added that
+
+Then it changes each one a little, so the skyline isn't flat. If your house is one floor short, sorry :)
+
+## A hole in Dal Lake
+
+The ground comes from NASA's elevation data. It counts roofs and trees as ground, so a flat city gets bumpy. It also has some broken points. One in Dal Lake was 460 metres below sea level.
+
+The script removes those points, smooths the city, and then cuts the Jhelum about 3 metres below its banks.
+
+## The hardest part
+
+Two things were hard: collecting the data, and making the buildings low poly enough to actually render in a web browser.
+
+So a normal building is only walls and a roof, and the windows are drawn on by a shader. The city is also cut into 400 metre squares. Your browser loads full detail only for the squares within about 500 metres of you, and even simpler buildings up to about 2 km.
+
+## Hundreds of street lamps, one picture
+
+A real light in three.js for every lamp would be too slow. So there's one picture of the whole city from above, with a warm spot under each lamp and in front of each open shop. At night the ground and the walls take their light from that picture. Hundreds of lamps cost the same as one.
+
+About 60% of the shops stay open at night. The rest are shut.
+
+## What's fake and what's missing
+
+- Only Ghanta Ghar, Dargah Hazratbal and the gates of Kashmir University, NIT and SKUAST are modelled one by one. Every other building is a box with a front drawn on it.
+- The shop signs are not real writing. Don't try to read them.
+- There are no trees right now. The code is there, but it's switched off.
+- It needs a keyboard and mouse, so it doesn't work on a phone yet.
+
+## Yes, I used AI
+
+I built this with Claude, and the commit on GitHub says so. I even wrote "AI Slop" in the repo description.
+
+I did all the research and collected the data of the city. Claude put everything together and helped me design the low poly buildings. It wrote almost all of the code too, like 70-80%.
+
+## What's next
+
+The plan has parked autos and Sumos at the chowk, hand carts, and the fountains at Shalimar Bagh. After that, Pahalgam, Gulmarg and Sonamarg.
+
+The code is on [GitHub](https://github.com/hellofaizan/kashmir). There's no working demo online yet, but the readme shows how to run it on your own computer. If you're from Srinagar and something is in the wrong place, tell me.
+
+*Map data © OpenStreetMap contributors, available under the Open Database License. Buildings from Overture Maps, including Google Open Buildings (CC BY 4.0) and Microsoft building footprints (ODbL). Elevation from NASA SRTM through AWS Terrain Tiles. Satellite photos from Esri World Imagery.*
