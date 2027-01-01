@@ -65,13 +65,17 @@ export const projectsData: ProjectEntry[] = [
   {
     title: "HabitQuest",
     description: "Android Habit Tracker",
-    stack: "Kotlin, Jetpack Compose, Room",
+    stack: "Kotlin, Jetpack Compose, Room, WorkManager, Glance, Coroutines",
     logo: "/projectlogos/habitquest.svg",
     link: "",
     github: "https://github.com/hellofaizan/HabitQuest",
     status: "",
     highlights: [
-      "Built an **Android habit tracker** with streaks, reminders, charts and **home screen widgets**.",
+      "Built a habit tracker with streaks, reminders and charts in **Kotlin and Jetpack Compose**, using **MVVM**, use cases, repositories and StateFlow.",
+      "Made two resizable **Jetpack Glance widgets** and drew the 182-day graph as **one bitmap**, after a view for each day broke on a real phone.",
+      "Scheduled reminders for chosen weekdays with **WorkManager**, restored after a reboot, with a button to **complete a habit from the notification**.",
+      "Stored data in **Room** with schema migrations, and made each completion a **database transaction** so fast taps never count past the daily target.",
+      "Added streak freezes, **JSON backup and restore**, and CSV export. Supports **Android 7.0 and later**.",
     ],
   },
   {
